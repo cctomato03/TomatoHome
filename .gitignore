@@ -1,0 +1,19 @@
+# 依赖
+node_modules/
+
+# 运行数据(SQLite + 上传的图片),不进仓库
+data/
+data-dev/
+data.broken/
+
+# 测试产物
+tools/*.png
+*.log
+
+# 本地环境
+.DS_Store
+.env
+.env.*
+.idea/
+.vscode/
+*.tmp

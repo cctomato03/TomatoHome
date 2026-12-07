@@ -1,0 +1,21 @@
+{
+  "name": "tomato-home",
+  "version": "1.0.0",
+  "private": true,
+  "description": "个人浏览器起始页:毛玻璃背景 + 快捷入口 + 书签栏,数据存 SQLite",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "multer": "^2.0.1"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^25.18.1"
+  }
+}

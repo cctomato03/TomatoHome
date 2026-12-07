@@ -1,0 +1,17 @@
+services:
+  tomato-home:
+    build: .
+    image: tomato-home:latest
+    container_name: tomato-home
+    restart: unless-stopped
+    ports:
+      - "8080:3000"
+    environment:
+      # 优先读宿主机环境变量,没设置时用默认值(部署到公网前务必改掉)
+      PASSWORD: ${PASSWORD:-tomato}
+      # 可选:自定义 token 签名盐,随便一串随机字符
+      # SESSION_SECRET: ${SESSION_SECRET:-change-me-please}
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      # 数据库 + 上传的图片都在这一个目录里,备份直接打包它
+      - ./data:/data

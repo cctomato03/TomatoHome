@@ -1,0 +1,9 @@
+# 统一换行符:仓库里存 LF,避免 Windows 上把 shell 脚本存成 CRLF 导致容器里跑不起来
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.gif binary
+*.webp binary
