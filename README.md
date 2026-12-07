@@ -1,5 +1,8 @@
 # 🍅 Tomato Home
 
+[![Build & Push Image](https://github.com/cctomato03/TomatoHome/actions/workflows/docker.yml/badge.svg?branch=main)](https://github.com/cctomato03/TomatoHome/actions/workflows/docker.yml)
+[![Image](https://img.shields.io/badge/image-registry.cctomato.com%2Ftomato%2Fhome%3Alatest-2496ED?logo=docker&logoColor=white)](https://registry.cctomato.com/v2/tomato/home/tags/list)
+
 一个自用的浏览器起始页 —— 类似 iCloud 云空间首页的观感:高斯模糊背景、居中的快捷入口网格、顶部 Chrome 风格书签栏。
 所有数据(快捷入口、书签、背景图、抓下来的图标)都存在一个 SQLite 数据库文件 + 一个数据目录里,用 Docker 一条命令就能部署。
 
