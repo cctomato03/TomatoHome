@@ -1,14 +1,8 @@
 // 布局检查:溢出、遮挡、响应式
-import puppeteer from 'puppeteer-core';
+import { BASE, PW, loginAndOpen, launch } from './helpers.mjs';
 
-const BASE = process.env.BASE || 'http://127.0.0.1:4173';
-const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 
-const browser = await puppeteer.launch({
-  executablePath: CHROME,
-  headless: 'new',
-  args: ['--no-sandbox', '--disable-dev-shm-usage'],
-});
+const browser = await launch();
 
 const viewports = [
   { name: 'desktop-1440', width: 1440, height: 900 },
@@ -21,7 +15,7 @@ const viewports = [
 for (const vp of viewports) {
   const page = await browser.newPage();
   await page.setViewport({ width: vp.width, height: vp.height, deviceScaleFactor: 1 });
-  await page.goto(BASE, { waitUntil: 'networkidle2' });
+  await loginAndOpen(page, '/');
   await new Promise((r) => setTimeout(r, 500));
 
   const report = await page.evaluate(() => {

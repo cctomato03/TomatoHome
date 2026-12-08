@@ -1,14 +1,8 @@
 // 校验:① 秒与时分同字号;② 书签栏文件夹按钮不再有上下箭头;③ 窄屏不溢出
-import puppeteer from 'puppeteer-core';
+import { BASE, PW, loginAndOpen, launch } from './helpers.mjs';
 
-const BASE = process.env.BASE || 'http://127.0.0.1:4173';
-const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 
-const browser = await puppeteer.launch({
-  executablePath: CHROME,
-  headless: 'new',
-  args: ['--no-sandbox', '--disable-dev-shm-usage'],
-});
+const browser = await launch();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const errors = [];
 
@@ -17,7 +11,7 @@ for (const [w, h] of [[1440, 900], [834, 1112], [390, 844], [360, 640]]) {
   await page.setViewport({ width: w, height: h });
   page.on('pageerror', (e) => errors.push(`${w}: ${e.message}`));
   page.on('console', (m) => m.type() === 'error' && errors.push(`${w}: ${m.text()}`));
-  await page.goto(BASE, { waitUntil: 'networkidle2' });
+  await loginAndOpen(page, '/');
   await sleep(500);
 
   const info = await page.evaluate(() => {

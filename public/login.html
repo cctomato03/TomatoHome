@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>登录 · Tomato Home</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/css/login.css" />
+  </head>
+  <body>
+    <div class="backdrop" aria-hidden="true">
+      <div class="backdrop__image"></div>
+      <div class="backdrop__tint"></div>
+      <div class="backdrop__grain"></div>
+    </div>
+
+    <main class="card">
+      <div class="brand">
+        <span class="brand__dot"></span>
+        <h1>Tomato Home</h1>
+      </div>
+
+      <p class="lead">这个页面是私人的,输入访问密码继续</p>
+
+      <form id="login-form" novalidate>
+        <label class="field">
+          <span class="field__label">密码</span>
+          <input
+            class="input"
+            id="password"
+            name="password"
+            type="password"
+            placeholder="访问密码"
+            autocomplete="current-password"
+            spellcheck="false"
+            autofocus
+          />
+        </label>
+        <button class="btn" type="submit" id="submit">进入</button>
+      </form>
+
+      <p class="error" id="login-error" hidden></p>
+      <p class="foot">登录一次,30 天内在这台设备上无需再次输入</p>
+    </main>
+
+    <script type="module" src="/js/login.js"></script>
+  </body>
+</html>

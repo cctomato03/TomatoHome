@@ -1,20 +1,14 @@
 // 检查带秒的时钟在窄屏下是否溢出,以及整体布局
-import puppeteer from 'puppeteer-core';
+import { BASE, PW, loginAndOpen, launch } from './helpers.mjs';
 
-const BASE = process.env.BASE || 'http://127.0.0.1:8080';
-const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 
-const browser = await puppeteer.launch({
-  executablePath: CHROME,
-  headless: 'new',
-  args: ['--no-sandbox', '--disable-dev-shm-usage'],
-});
+const browser = await launch();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 for (const [w, h] of [[1440, 900], [834, 1112], [390, 844], [360, 640]]) {
   const page = await browser.newPage();
   await page.setViewport({ width: w, height: h });
-  await page.goto(BASE, { waitUntil: 'networkidle2' });
+  await loginAndOpen(page, '/');
   await sleep(500);
   const info = await page.evaluate(() => {
     const doc = document.documentElement;

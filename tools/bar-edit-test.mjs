@@ -1,15 +1,8 @@
 // 书签栏在编辑模式下的完整操作:点书签改它、面板里删除、对话框删除
-import puppeteer from 'puppeteer-core';
+import { BASE, PW, loginAndOpen, launch } from './helpers.mjs';
 
-const BASE = process.env.BASE || 'http://127.0.0.1:4173';
-const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const PW = process.env.PW || 'secret123';
 
-const browser = await puppeteer.launch({
-  executablePath: CHROME,
-  headless: 'new',
-  args: ['--no-sandbox', '--disable-dev-shm-usage'],
-});
+const browser = await launch();
 const page = await browser.newPage();
 await page.setViewport({ width: 1440, height: 900 });
 const errors = [];
@@ -19,13 +12,9 @@ page.on('dialog', (d) => d.accept());
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log(...a);
 
-await page.goto(BASE, { waitUntil: 'networkidle2' });
-await sleep(400);
+await loginAndOpen(page, '/');
 await page.click('#btn-edit');
-await sleep(200);
-await page.type('#login-password', PW);
-await page.click('#login-submit');
-await sleep(800);
+await sleep(500);
 
 // 顶栏的书签(非文件夹)点击 → 打开编辑对话框
 const linkIndex = await page.evaluate(() => {

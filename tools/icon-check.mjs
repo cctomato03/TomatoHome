@@ -1,17 +1,11 @@
 // 截图文件夹图标 + 检查填充,确认不再是黑色线条图标
-import puppeteer from 'puppeteer-core';
+import { BASE, PW, loginAndOpen, launch } from './helpers.mjs';
 
-const BASE = process.env.BASE || 'http://127.0.0.1:4173';
-const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 
-const browser = await puppeteer.launch({
-  executablePath: CHROME,
-  headless: 'new',
-  args: ['--no-sandbox', '--disable-dev-shm-usage', '--force-color-profile=srgb'],
-});
+const browser = await launch();
 const page = await browser.newPage();
 await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 4 });
-await page.goto(BASE, { waitUntil: 'networkidle2' });
+await loginAndOpen(page, '/');
 await new Promise((r) => setTimeout(r, 600));
 
 // 打开菜单,顺带检查面板里的文件夹图标

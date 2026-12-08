@@ -1,4 +1,4 @@
-import { authHeaders, getToken, request, setToken } from './api.js';
+import { request } from './api.js';
 
 export const state = {
   settings: {},
@@ -9,18 +9,9 @@ export const state = {
 
 const byOrder = (a, b) => a.sort_order - b.sort_order || a.id - b.id;
 
-export function isAuthed() {
-  return Boolean(getToken());
-}
-
-export async function login(password) {
-  const data = await request('/login', { method: 'POST', body: { password } });
-  setToken(data.token);
-  return data.token;
-}
-
-export function logout() {
-  setToken('');
+/** 会话由服务端 Cookie 维护(登录一次 30 天有效),这里只负责清除 */
+export async function logout() {
+  await request('/logout', { method: 'POST' }).catch(() => {});
   state.editing = false;
 }
 
@@ -144,7 +135,7 @@ export async function importBackupFile(file) {
 }
 
 export async function downloadBackup() {
-  const response = await fetch('/api/export', { headers: authHeaders() });
+  const response = await fetch('/api/export', { credentials: 'same-origin' });
   if (!response.ok) throw new Error('导出失败');
   const blob = await response.blob();
   const url = URL.createObjectURL(blob);

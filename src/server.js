@@ -26,13 +26,18 @@ import {
   updateShortcutStmt,
 } from './db.js';
 import {
+  SESSION_MAX_AGE_SECONDS,
   USING_DEFAULT_PASSWORD,
   checkPassword,
   clearAttempts,
+  clearSessionCookie,
+  isAuthenticated,
   isRateLimited,
-  issueToken,
+  issueSession,
   noteFailedAttempt,
-  requireAuth,
+  parseCookies,
+  requireSession,
+  setSessionCookie,
 } from './auth.js';
 import { fetchSiteIcon } from './favicon.js';
 import { countNodes, parseChromeBookmarks } from './chrome-import.js';
@@ -47,9 +52,45 @@ app.set('trust proxy', true);
 app.disable('x-powered-by');
 app.use(express.json({ limit: '4mb' }));
 app.use((req, res, next) => {
+  req.cookies = parseCookies(req.headers.cookie);
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'same-origin');
   next();
+});
+
+/* ------------------------------------------------------------------ */
+/* 登录页与无需登录的资源                                               */
+/* ------------------------------------------------------------------ */
+
+/** 未登录也能访问:登录页本身 + 它用到的静态资源 */
+function isPublicPath(urlPath) {
+  return (
+    urlPath === '/login' ||
+    urlPath === '/login/' ||
+    urlPath === '/favicon.svg' ||
+    urlPath === '/css/login.css' ||
+    urlPath === '/js/login.js' ||
+    urlPath === '/api/health' ||
+    urlPath === '/api/login' ||
+    urlPath === '/api/logout' ||
+    urlPath === '/api/session' ||
+    urlPath.startsWith('/assets/bg/')
+  );
+}
+
+app.get('/login', (req, res) => {
+  if (isAuthenticated(req)) return res.redirect(302, '/');
+  res.setHeader('Cache-Control', 'no-store');
+  res.sendFile(path.join(PUBLIC_DIR, 'login.html'));
+});
+
+/**
+ * 整站鉴权:除了登录页和它的资源,其余全部要求已登录会话。
+ * 会话 Cookie 有效期为 30 天,所以正常使用期间不会反复要求密码。
+ */
+app.use((req, res, next) => {
+  if (isPublicPath(req.path)) return next();
+  return requireSession(req, res, next);
 });
 
 /* ------------------------------------------------------------------ */
@@ -166,12 +207,9 @@ const api = express.Router();
 
 api.get('/health', (req, res) => res.json({ ok: true }));
 
-api.get('/site', (req, res) => {
-  res.json({
-    settings: getSettings(),
-    shortcuts: listShortcuts(),
-    bookmarks: listBookmarks(),
-  });
+/** 前端可用它判断当前会话是否有效 */
+api.get('/session', (req, res) => {
+  res.json({ authenticated: isAuthenticated(req) });
 });
 
 api.post('/login', (req, res) => {
@@ -182,10 +220,24 @@ api.post('/login', (req, res) => {
     throw new HttpError(401, '密码不对');
   }
   clearAttempts(ip);
-  res.json({ token: issueToken() });
+
+  // 会话有效 30 天;HttpOnly 防止脚本读取
+  setSessionCookie(req, res, issueSession());
+  res.json({ ok: true, expiresIn: SESSION_MAX_AGE_SECONDS });
 });
 
-api.use(requireAuth);
+api.post('/logout', (req, res) => {
+  clearSessionCookie(req, res);
+  res.json({ ok: true });
+});
+
+api.get('/site', (req, res) => {
+  res.json({
+    settings: getSettings(),
+    shortcuts: listShortcuts(),
+    bookmarks: listBookmarks(),
+  });
+});
 
 /* ------------------------------------------------------------------ */
 /* 设置                                                                */
@@ -482,7 +534,8 @@ app.use((error, req, res, next) => {
 app.listen(PORT, HOST, () => {
   console.log(`🍅 Tomato Home 运行中: http://localhost:${PORT}`);
   console.log(`   数据目录: ${DIRS.root}`);
+  console.log('   整站需要登录,会话有效期 30 天');
   if (USING_DEFAULT_PASSWORD) {
-    console.warn('   ⚠️  正在使用默认编辑密码 "tomato",部署到公网前请通过环境变量 PASSWORD 修改');
+    console.warn('   ⚠️  正在使用默认访问密码 "tomato",部署到公网前请通过环境变量 PASSWORD 修改');
   }
 });

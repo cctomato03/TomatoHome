@@ -1,28 +1,17 @@
 // 调试:编辑模式下点击文件夹按钮到底发生了什么
-import puppeteer from 'puppeteer-core';
+import { BASE, PW, loginAndOpen, launch } from './helpers.mjs';
 
-const BASE = process.env.BASE || 'http://127.0.0.1:4173';
-const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const PW = process.env.PW || 'secret123';
 
-const browser = await puppeteer.launch({
-  executablePath: CHROME,
-  headless: 'new',
-  args: ['--no-sandbox', '--disable-dev-shm-usage'],
-});
+const browser = await launch();
 const page = await browser.newPage();
 await page.setViewport({ width: 1440, height: 900 });
 page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
 page.on('console', (m) => m.type() === 'error' && console.log('CONSOLE', m.text()));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-await page.goto(BASE, { waitUntil: 'networkidle2' });
-await sleep(400);
+await loginAndOpen(page, '/');
 await page.click('#btn-edit');
-await sleep(200);
-await page.type('#login-password', PW);
-await page.click('#login-submit');
-await sleep(800);
+await sleep(500);
 
 const info = await page.evaluate(() => {
   const btn = document.querySelector('.bookmarks__items .bm[aria-haspopup]');

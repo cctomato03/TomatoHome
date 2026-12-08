@@ -45,15 +45,18 @@ function errorText(error) {
   return error?.message || '操作失败';
 }
 
+/** 会话失效(30 天到期或密码被改)时,直接回登录页 */
+function redirectToLogin() {
+  const next = encodeURIComponent(location.pathname + location.search);
+  location.replace(`/login?next=${next}`);
+}
+
 async function guarded(fn) {
   try {
     return await fn();
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
-      state.editing = false;
-      refresh();
-      openOverlay('#overlay-login');
-      toast('请先解锁编辑', 'error');
+      redirectToLogin();
       return null;
     }
     toast(errorText(error), 'error');
@@ -97,52 +100,14 @@ function refresh() {
 }
 
 /* ------------------------------------------------------------------ */
-/* 编辑模式 & 登录                                                      */
+/* 编辑模式                                                            */
 /* ------------------------------------------------------------------ */
 
+// 整站已经要求登录,所以编辑模式只是个 UI 开关,不再单独鉴权
 function toggleEditing() {
-  if (state.editing) {
-    state.editing = false;
-    refresh();
-    toast('已退出编辑模式');
-    return;
-  }
-  if (!store.isAuthed()) {
-    $('#login-password').value = '';
-    $('#login-error').hidden = true;
-    openOverlay('#overlay-login');
-    return;
-  }
-  state.editing = true;
+  state.editing = !state.editing;
   refresh();
-  toast('编辑模式已开启');
-}
-
-async function submitLogin() {
-  const input = $('#login-password');
-  const errorNode = $('#login-error');
-  const button = $('#login-submit');
-  const password = input.value;
-
-  if (!password) {
-    showError(errorNode, '请输入密码');
-    return;
-  }
-
-  button.disabled = true;
-  try {
-    await store.login(password);
-    input.value = '';
-    errorNode.hidden = true;
-    closeOverlay('#overlay-login');
-    state.editing = true;
-    refresh();
-    toast('已解锁');
-  } catch (error) {
-    showError(errorNode, errorText(error));
-  } finally {
-    button.disabled = false;
-  }
+  toast(state.editing ? '编辑模式已开启' : '已退出编辑模式');
 }
 
 /* ------------------------------------------------------------------ */
@@ -393,15 +358,6 @@ function wireEvents() {
       if (overlay.id === 'overlay-shortcut' || overlay.id === 'overlay-bookmark') return;
       closeOverlay(`#${overlay.id}`);
     });
-  });
-
-  /* 登录 */
-  $('#login-submit').addEventListener('click', submitLogin);
-  $('#login-password').addEventListener('keydown', (event) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      submitLogin();
-    }
   });
 
   /* 快捷入口表单 */
@@ -697,13 +653,11 @@ function wireEvents() {
     toast('备份已恢复');
   });
 
-  /* 退出编辑 */
-  $('#logout').addEventListener('click', () => {
-    store.logout();
-    state.editing = false;
-    refresh();
-    closeOverlay('#overlay-settings');
-    toast('已退出编辑模式');
+  /* 退出登录:清除会话 Cookie 并回到登录页 */
+  $('#logout').addEventListener('click', async () => {
+    if (!window.confirm('退出登录后需要重新输入密码才能访问,确定吗?')) return;
+    await store.logout();
+    location.replace('/login');
   });
 
   /* 键盘 */
@@ -740,6 +694,11 @@ async function boot() {
   try {
     await store.loadSite();
   } catch (error) {
+    // 会话失效(30 天过期/密码被改)时,服务端也会把页面重定向到登录页
+    if (error instanceof ApiError && error.status === 401) {
+      redirectToLogin();
+      return;
+    }
     toast(`加载数据失败:${errorText(error)}`, 'error');
   }
 
@@ -747,7 +706,7 @@ async function boot() {
   ui.startClock();
   wireEvents();
 
-  if (new URLSearchParams(location.search).get('edit') === '1' && store.isAuthed()) {
+  if (new URLSearchParams(location.search).get('edit') === '1') {
     state.editing = true;
     refresh();
   }

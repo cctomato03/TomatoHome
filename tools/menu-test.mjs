@@ -1,14 +1,8 @@
 // 书签文件夹面板:可见性、层级、定位、关闭
-import puppeteer from 'puppeteer-core';
+import { BASE, PW, loginAndOpen, launch } from './helpers.mjs';
 
-const BASE = process.env.BASE || 'http://127.0.0.1:4173';
-const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 
-const browser = await puppeteer.launch({
-  executablePath: CHROME,
-  headless: 'new',
-  args: ['--no-sandbox', '--disable-dev-shm-usage'],
-});
+const browser = await launch();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const errors = [];
 
@@ -17,7 +11,7 @@ async function check(width, height, label) {
   await page.setViewport({ width, height });
   page.on('pageerror', (e) => errors.push(`${label}: ${e.message}`));
   page.on('console', (m) => m.type() === 'error' && errors.push(`${label}: ${m.text()}`));
-  await page.goto(BASE, { waitUntil: 'networkidle2' });
+  await loginAndOpen(page, '/');
   await sleep(500);
 
   // 点第一个文件夹(常用)

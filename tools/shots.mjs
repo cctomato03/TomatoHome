@@ -1,14 +1,8 @@
 // 截图 + Pillow 分析(确认背景图渲染、布局有内容)
-import puppeteer from 'puppeteer-core';
+import { BASE, PW, loginAndOpen, launch } from './helpers.mjs';
 
-const BASE = process.env.BASE || 'http://127.0.0.1:4173';
-const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 
-const browser = await puppeteer.launch({
-  executablePath: CHROME,
-  headless: 'new',
-  args: ['--no-sandbox', '--disable-dev-shm-usage'],
-});
+const browser = await launch();
 
 const shots = [
   { file: 'tools/shot-desktop.png', width: 1440, height: 900 },
@@ -18,7 +12,7 @@ const shots = [
 for (const shot of shots) {
   const page = await browser.newPage();
   await page.setViewport({ width: shot.width, height: shot.height, deviceScaleFactor: 1 });
-  await page.goto(BASE, { waitUntil: 'networkidle2' });
+  await loginAndOpen(page, '/');
   await new Promise((r) => setTimeout(r, 700));
   await page.screenshot({ path: shot.file });
   console.log('saved', shot.file);

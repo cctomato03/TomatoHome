@@ -1,20 +1,14 @@
 // 第二轮 UI 测试:书签文件夹、背景上传、备份导出/导入
 import fs from 'node:fs';
 import path from 'node:path';
-import puppeteer from 'puppeteer-core';
+import { BASE, PW, loginAndOpen, launch } from './helpers.mjs';
 
-const BASE = process.env.BASE || 'http://127.0.0.1:4173';
-const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const DOWNLOAD_DIR = path.resolve('tools/downloads');
 
 fs.rmSync(DOWNLOAD_DIR, { recursive: true, force: true });
 fs.mkdirSync(DOWNLOAD_DIR, { recursive: true });
 
-const browser = await puppeteer.launch({
-  executablePath: CHROME,
-  headless: 'new',
-  args: ['--no-sandbox', '--disable-dev-shm-usage'],
-});
+const browser = await launch();
 
 const page = await browser.newPage();
 await page.setViewport({ width: 1440, height: 900 });
@@ -38,15 +32,10 @@ await client.send('Browser.setDownloadBehavior', {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const log = (...a) => console.log(...a);
 
-await page.goto(BASE, { waitUntil: 'networkidle2' });
-await sleep(400);
-
-// 登录
+// 登录(整站鉴权),再进入编辑模式
+await loginAndOpen(page, '/');
 await page.click('#btn-edit');
-await sleep(200);
-await page.type('#login-password', 'secret123');
-await page.click('#login-submit');
-await sleep(700);
+await sleep(500);
 log('editing:', await page.evaluate(() => document.body.classList.contains('editing')));
 
 // 新建文件夹(顶栏)

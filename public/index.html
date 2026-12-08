@@ -105,20 +105,6 @@
 
     <div class="toasts" id="toasts" aria-live="polite"></div>
 
-    <!-- 登录 -->
-    <div class="overlay" id="overlay-login" hidden>
-      <div class="sheet sheet--sm" role="dialog" aria-modal="true" aria-labelledby="login-title">
-        <h2 class="sheet__title" id="login-title">进入编辑模式</h2>
-        <p class="sheet__desc">验证密码后即可编辑快捷入口、书签和背景</p>
-        <input class="input" id="login-password" type="password" placeholder="编辑密码" autocomplete="current-password" />
-        <p class="form-error" id="login-error" hidden></p>
-        <div class="sheet__actions">
-          <button class="btn btn--ghost" type="button" data-close>取消</button>
-          <button class="btn btn--primary" type="button" id="login-submit">解锁</button>
-        </div>
-      </div>
-    </div>
-
     <!-- 快捷入口 -->
     <form class="overlay" id="overlay-shortcut" hidden autocomplete="off">
       <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shortcut-heading">
@@ -303,10 +289,10 @@
           <section class="group">
             <h3 class="group__title">关于</h3>
             <p class="field__hint">
-              编辑密码通过环境变量 <code>PASSWORD</code> 设置;所有数据存在卷里的 <code>data</code> 目录。
+              访问密码通过环境变量 <code>PASSWORD</code> 设置,登录一次 30 天内免输入;所有数据存在卷里的 <code>data</code> 目录。
             </p>
             <button class="btn btn--soft btn--wide" type="button" id="logout">
-              <svg class="ico"><use href="#i-logout" /></svg><span>退出编辑模式</span>
+              <svg class="ico"><use href="#i-logout" /></svg><span>退出登录</span>
             </button>
           </section>
         </div>

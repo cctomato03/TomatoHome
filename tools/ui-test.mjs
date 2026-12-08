@@ -1,13 +1,7 @@
 // UI 冒烟测试:用本机 Chrome 打开首页,验证渲染与编辑流程
-import puppeteer from 'puppeteer-core';
+import { BASE, PW, loginAndOpen, launch } from './helpers.mjs';
 
-const BASE = process.env.BASE || 'http://127.0.0.1:4173';
-const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const PW = process.env.PW || 'secret123';
-
-const browser = await puppeteer.launch({
-  executablePath: CHROME,
-  headless: 'new',
+const browser = await launch({
   args: ['--no-sandbox', '--disable-dev-shm-usage', '--font-render-hinting=none'],
   defaultViewport: { width: 1440, height: 900, deviceScaleFactor: 1 },
 });
@@ -21,8 +15,8 @@ page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`));
 const log = (...args) => console.log(...args);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-await page.goto(BASE, { waitUntil: 'networkidle2' });
-await sleep(400);
+// 整站需要登录:先过登录页,再测量首页
+await loginAndOpen(page, '/');
 
 log('title:', await page.title());
 log('tiles:', await page.$$eval('.tile', (nodes) => nodes.length));
@@ -58,20 +52,9 @@ await page.mouse.click(700, 780);
 await sleep(250);
 log('menus closed after outside click:', await page.evaluate(() => document.querySelectorAll('.pop-layer .bm-pop').length === 0));
 
-// 编辑模式:先点铅笔 → 出现登录框
+// 编辑模式:整站已登录,点铅笔直接进入
 await page.click('#btn-edit');
-await sleep(250);
-log('login overlay shown:', await page.$eval('#overlay-login', (n) => !n.hidden));
-
-await page.type('#login-password', 'wrong-password');
-await page.click('#login-submit');
-await sleep(500);
-log('login error shown:', await page.$eval('#login-error', (n) => (!n.hidden ? n.textContent : '(none)')));
-
-await page.$eval('#login-password', (n) => (n.value = ''));
-await page.type('#login-password', PW);
-await page.click('#login-submit');
-await sleep(600);
+await sleep(400);
 log('editing class:', await page.evaluate(() => document.body.classList.contains('editing')));
 log('add tile present:', (await page.$$('.tile--add')).length === 1);
 log('bar tools visible:', await page.$eval('#bookmark-tools', (n) => !n.hidden));

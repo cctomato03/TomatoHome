@@ -1,15 +1,7 @@
 // 验证书签栏拖拽排序 + 网格拖拽排序
-import puppeteer from 'puppeteer-core';
+import { loginAndOpen, enterEditing, launch } from './helpers.mjs';
 
-const BASE = process.env.BASE || 'http://127.0.0.1:4173';
-const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const PW = process.env.PW || 'secret123';
-
-const browser = await puppeteer.launch({
-  executablePath: CHROME,
-  headless: 'new',
-  args: ['--no-sandbox', '--disable-dev-shm-usage'],
-});
+const browser = await launch();
 const page = await browser.newPage();
 await page.setViewport({ width: 1440, height: 900 });
 const errors = [];
@@ -17,14 +9,8 @@ page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-await page.goto(BASE, { waitUntil: 'networkidle2' });
-await sleep(400);
-
-await page.click('#btn-edit');
-await sleep(200);
-await page.type('#login-password', PW);
-await page.click('#login-submit');
-await sleep(700);
+await loginAndOpen(page, '/');
+await enterEditing(page);
 
 // 用 DataTransfer 模拟 HTML5 拖拽(无头环境最稳)
 const drag = async (fromSel, toSel, indexFrom, indexTo) => {

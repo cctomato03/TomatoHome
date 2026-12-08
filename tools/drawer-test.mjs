@@ -1,17 +1,11 @@
 // 检查设置抽屉里所有控件都能点到(真实滚动)
-import puppeteer from 'puppeteer-core';
+import { BASE, PW, loginAndOpen, launch } from './helpers.mjs';
 
-const BASE = process.env.BASE || 'http://127.0.0.1:4173';
-const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 
-const browser = await puppeteer.launch({
-  executablePath: CHROME,
-  headless: 'new',
-  args: ['--no-sandbox', '--disable-dev-shm-usage'],
-});
+const browser = await launch();
 const page = await browser.newPage();
 await page.setViewport({ width: 1440, height: 860 });
-await page.goto(BASE, { waitUntil: 'networkidle2' });
+await loginAndOpen(page, '/');
 await new Promise((r) => setTimeout(r, 400));
 
 await page.click('#btn-settings');

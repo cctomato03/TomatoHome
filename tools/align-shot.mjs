@@ -1,18 +1,12 @@
 // 对齐校验取图:基线 / 隐藏图标 / 隐藏名称 三张,后面用差分算两个图形的重心
-import puppeteer from 'puppeteer-core';
+import { BASE, PW, loginAndOpen, launch } from './helpers.mjs';
 
-const BASE = process.env.BASE || 'http://127.0.0.1:4173';
-const CHROME = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const DPR = Number(process.env.DPR || 4);
 
-const browser = await puppeteer.launch({
-  executablePath: CHROME,
-  headless: 'new',
-  args: ['--no-sandbox', '--disable-dev-shm-usage', '--force-color-profile=srgb'],
-});
+const browser = await launch();
 const page = await browser.newPage();
 await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: DPR });
-await page.goto(BASE, { waitUntil: 'networkidle2' });
+await loginAndOpen(page, '/');
 await new Promise((r) => setTimeout(r, 700));
 
 const geo = await page.evaluate(() => {

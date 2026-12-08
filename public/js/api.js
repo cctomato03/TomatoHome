@@ -1,5 +1,3 @@
-const TOKEN_KEY = 'tomato-home:token';
-
 export class ApiError extends Error {
   constructor(message, status) {
     super(message);
@@ -8,30 +6,9 @@ export class ApiError extends Error {
   }
 }
 
-export function getToken() {
-  try {
-    return localStorage.getItem(TOKEN_KEY) || '';
-  } catch {
-    return '';
-  }
-}
-
-export function setToken(token) {
-  try {
-    if (token) localStorage.setItem(TOKEN_KEY, token);
-    else localStorage.removeItem(TOKEN_KEY);
-  } catch {
-    /* 隐私模式下忽略 */
-  }
-}
-
-export function authHeaders() {
-  const token = getToken();
-  return token ? { 'x-auth-token': token } : {};
-}
-
+/** 会话由服务端的 HttpOnly Cookie 维护,前端不需要维护任何 token */
 export async function request(path, { method = 'GET', body, form } = {}) {
-  const headers = { ...authHeaders() };
+  const headers = {};
   let payload;
 
   if (form) {
@@ -43,7 +20,7 @@ export async function request(path, { method = 'GET', body, form } = {}) {
 
   let response;
   try {
-    response = await fetch(`/api${path}`, { method, headers, body: payload });
+    response = await fetch(`/api${path}`, { method, headers, body: payload, credentials: 'same-origin' });
   } catch {
     throw new ApiError('网络连接失败,请稍后再试', 0);
   }
@@ -54,7 +31,6 @@ export async function request(path, { method = 'GET', body, form } = {}) {
     : await response.text();
 
   if (!response.ok) {
-    if (response.status === 401) setToken('');
     const message = (data && data.error) || `请求失败(${response.status})`;
     throw new ApiError(message, response.status);
   }
